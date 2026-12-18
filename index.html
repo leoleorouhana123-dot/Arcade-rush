@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arcade Rush</title>
+<meta name="claude:search" content="Arcade Rush is a collection of four quick mini games: Target Tap, Reaction Test, Dodge and Pattern Memory. Pick a game from the menu, chase your high score, and play again. It has a neon retro arcade look and works on phones and desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ff;--card:#fff;--ink:#1d1736;--mute:#6b6488;--a:#7c3aed;--b:#ec4899;--c:#06b6d4;--ok:#16a34a;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120e24;--card:#1e1838;--ink:#f3f0ff;--mute:#a69fc7;--a:#a78bfa;--b:#f472b6;--c:#22d3ee;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120e24;--card:#1e1838;--ink:#f3f0ff;--mute:#a69fc7;--a:#a78bfa;--b:#f472b6;--c:#22d3ee;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:460px;margin:0 auto;padding:18px 16px 28px}
+h1{margin:6px 0 2px;font-size:2.2rem;letter-spacing:1px;text-align:center;background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+.sub{text-align:center;color:var(--mute);margin:0 0 18px}
+.card{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px;margin-bottom:12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(124,58,237,.15)}
+.card:active,.card:hover{border-color:var(--a)}
+.ico{font-size:2rem;width:48px;text-align:center}
+.card b{display:block;font-size:1.1rem}.card small{color:var(--mute)}
+.hi{margin-left:auto;text-align:right;font-size:.8rem;color:var(--mute)}.hi strong{display:block;font-size:1.2rem;color:var(--b)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:bold}
+button.sm{background:var(--card);color:var(--ink);border:2px solid var(--a);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}
+button.big{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:bold;cursor:pointer;margin:6px}
+#st{position:relative;background:var(--card);border-radius:18px;overflow:hidden;min-height:360px;touch-action:none;user-select:none}
+.tgt{position:absolute;width:56px;height:56px;border-radius:50%;border:0;background:radial-gradient(circle,var(--b) 30%,var(--a) 32%,var(--a) 55%,var(--c) 58%);cursor:pointer;animation:pop .15s ease-out}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:color-mix(in srgb,var(--card) 92%,transparent);z-index:5}
+.msg h2{margin:0 0 6px;font-size:1.6rem}.msg p{color:var(--mute);margin:4px 0 12px}
+#rx{height:360px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold;color:#fff;text-align:center;padding:20px;cursor:pointer}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;height:360px}
+.pad{border:0;border-radius:18px;opacity:.45;cursor:pointer;transition:opacity .1s,transform .1s}
+.pad.on{opacity:1;transform:scale(.96);filter:brightness(1.25)}
+canvas{display:block;width:100%;height:auto}
+.top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.av{width:48px;height:48px;border-radius:50%;border:3px solid var(--b);background:var(--card);font-size:1.6rem;cursor:pointer;padding:0}
+.who{flex:1;min-width:0}.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who small{color:var(--mute)}
+.ib{width:38px;height:38px;border-radius:12px;border:2px solid var(--a);background:var(--card);font-size:1.2rem;cursor:pointer;padding:0}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,6,25,.6);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 16px 16px}
+.pn{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.pn h2{margin:0 0 12px}
+.pn input{width:100%;padding:10px;border-radius:10px;border:2px solid var(--a);background:var(--bg);color:var(--ink);font:inherit;margin-bottom:12px}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.avs button{font-size:1.5rem;padding:6px;border-radius:12px;border:2px solid transparent;background:var(--bg);cursor:pointer}
+.avs button.sel{border-color:var(--b)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bg)}
+.seg{display:flex;gap:8px;margin-bottom:14px}.seg .sm{flex:1}.seg .sm.sel{background:var(--a);color:#fff}
+.rk{font-size:.65rem;padding:2px 7px;border-radius:999px;color:#fff;vertical-align:middle;font-weight:bold}
+.r-owner{background:#f59e0b}.r-head{background:#ef4444}.r-admin{background:#3b82f6}
+.cr{background:var(--card);border:2px solid var(--c);border-radius:999px;padding:4px 10px;font-weight:bold;white-space:nowrap;font-size:.9rem;cursor:pointer}
+html,body{touch-action:pan-y}
+#dr{position:fixed;inset:0;z-index:30;background:rgba(10,6,25,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#dr.open{opacity:1;pointer-events:auto}
+#dr .dp{position:absolute;left:0;top:0;bottom:0;width:min(86%,340px);background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 16px) 14px 20px;overflow:auto;transform:translateX(-100%);transition:transform .25s}
+#dr.open .dp{transform:none}
+#dr h2{margin:0 0 4px}
+.cell{height:78px;font-size:2.2rem;border:0;border-radius:14px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const app=document.getElementById('app');
+let best={},cleanup=null;
+try{best=JSON.parse(localStorage.getItem('arcade-rush')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('arcade-rush',JSON.stringify(best))}catch(e){}}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+const games={
+  tap:{name:'Target Tap',ico:'🎯',desc:'Pop as many targets as you can in 20 seconds.',run:runTap},
+  react:{name:'Reaction Test',ico:'⚡',desc:'Tap the instant the screen turns green.',run:runReact},
+  dodge:{name:'Dodge',ico:'☄️',desc:'Slide to dodge the falling blocks.',run:runDodge},
+  seq:{name:'Pattern Memory',ico:'🧠',desc:'Repeat the growing colour sequence.',run:runSeq},
+  math:{name:'Math Blitz',ico:'➗',desc:'Solve quick sums in 30 seconds.',run:runMath},
+  color:{name:'Color Clash',ico:'🎨',desc:'Tap the ink colour, not the word.',run:runColor},
+  match:{name:'Memory Match',ico:'🃏',desc:'Find all the pairs in as few moves as you can.',run:runMatch},
+  mole:{name:'Whack-a-Mole',ico:'🐹',desc:'Whack the moles, dodge the bombs.',run:k=>gEngine(k,{e:'🐹',bad:'💣',rows:3,cols:3,secs:25,ms:750,text:'Tap moles for +1. Bombs cost you 2 points!'})},
+  bubble:{name:'Bubble Pop',ico:'🫧',desc:'Pop the bubbles super fast.',run:k=>gEngine(k,{e:'🫧',rows:4,cols:3,secs:20,ms:520,text:'Pop every bubble you see. 20 seconds!'})},
+  bug:{name:'Bug Squash',ico:'🐛',desc:'Squash bugs, spare the bees.',run:k=>gEngine(k,{e:'🐛',bad:'🐝',rows:3,cols:3,secs:25,ms:650,text:'Squash bugs +1. Bees cost 2 points!'})},
+  star:{name:'Star Catcher',ico:'⭐',desc:'Grab stars, avoid comets.',run:k=>gEngine(k,{e:'⭐',bad:'☄️',rows:4,cols:4,secs:20,ms:500,text:'Tap stars +1. Comets cost 2 points!'})},
+  mul:{name:'Multiply Rush',ico:'✖️',desc:'Times tables against the clock.',run:k=>qEngine(k,30,'Pick the right product. Correct +1, wrong −1. 30 seconds!',()=>{const a=ri(2,12),b=ri(2,12);return{p:`${a} × ${b}`,...mc(a*b)}})},
+  parity:{name:'Even or Odd',ico:'🔢',desc:'Is the number even or odd?',run:k=>qEngine(k,20,'Is the number even or odd? 20 seconds!',()=>{const n=ri(1,99);return{p:n,o:['Even','Odd'],a:n%2}})},
+  bigger:{name:'Bigger Number',ico:'📏',desc:'Tap the larger of two numbers.',run:k=>qEngine(k,20,'Tap the bigger number. 20 seconds!',()=>{const x=ri(1,99);let y=ri(1,99);if(y===x)y++;return{p:'?',o:[x,y],a:x>y?0:1}})},
+  ecount:{name:'Emoji Count',ico:'🔍',desc:'Count the emojis fast.',run:k=>qEngine(k,25,'Count the emojis and pick the number. 25 seconds!',()=>{const n=ri(3,9);return{p:`<span style="font-size:1.6rem;word-break:break-all">${pick(['🍎','🐸','⭐','🎈']).repeat(n)}</span>`,...mc(n)}})},
+  tf:{name:'True or False',ico:'✅',desc:'Is the sum correct?',run:k=>qEngine(k,25,'Is the sum right? True or False. 25 seconds!',()=>{const a=ri(2,12),b=ri(2,12),s=a+b+(Math.random()<.5?0:pick([-2,-1,1,2]));return{p:`${a} + ${b} = ${s}`,o:['True','False'],a:s===a+b?0:1}})},
+  lr:{name:'Left or Right',ico:'↔️',desc:'Tap the way the arrow points.',run:k=>qEngine(k,20,'Tap the side the arrow points to. 20 seconds!',()=>{const l=Math.random()<.5;return{p:l?'⬅️':'➡️',o:['⬅️ Left','Right ➡️'],a:l?0:1}})},
+  hilo:{name:'Higher or Lower',ico:'🎲',desc:'Guess the next number. Build a streak.',run:runHilo},
+  odd:{name:'Odd One Out',ico:'🧩',desc:'Spot the different emoji.',run:runOdd},
+  stop:{name:'Stopwatch',ico:'⏱️',desc:'Stop the clock at exactly 5 seconds.',run:runStop},
+  speed:{name:'Speed Tapper',ico:'👆',desc:'Tap as fast as you can for 10 seconds.',run:runSpeed},
+  timing:{name:'Perfect Timing',ico:'🎚️',desc:'Stop the marker in the green zone.',run:runTiming},
+  nmem:{name:'Number Memory',ico:'🔟',desc:'Remember longer and longer numbers.',run:runNmem},
+  miss:{name:'Spot the Missing',ico:'🕵️',desc:'Which emoji disappeared?',run:runMiss},
+  catch:{name:'Fruit Catcher',ico:'🧺',desc:'Catch fruit, dodge bombs.',run:runCatch},
+  snake:{name:'Snake',ico:'🐍',desc:'Eat apples and do not hit yourself.',run:runSnake},
+  flap:{name:'Flappy Chick',ico:'🐤',desc:'Tap to fly through the gaps.',run:runFlap},
+  order:{name:'Number Order',ico:'1️⃣',desc:'Tap 1 to 9 in order, fast.',run:runOrder}
+};
+
+function menu(){
+  if(cleanup){cleanup();cleanup=null}
+  let h=topbar()+'<h1>ARCADE RUSH</h1><p class="sub">Pick a game and beat your best.<br><button class="sm" onclick="drawer(1)" style="margin-top:8px">➡️ Swipe right for quizzes</button></p>';
+  for(const k in games){if(adm.off.includes(k))continue;const g=games[k];
+    h+=`<button class="card" onclick="start('${k}')"><span class="ico">${g.ico}</span><span><b>${g.name}</b><small>${g.desc}</small></span><span class="hi">Best<strong>${best[k]||0}</strong></span></button>`;}
+  h+=quizCard();app.innerHTML=h;
+}
+function start(k){
+  if(cleanup){cleanup();cleanup=null}
+  app.innerHTML=`<div class="bar"><button class="sm" onclick="menu()">← Menu</button><span id="hud"></span></div><div id="st"></div>`;
+  games[k].run(k);
+}
+function hud(t){document.getElementById('hud').textContent=t}
+function finish(k,score,note){
+  if(cleanup){cleanup();cleanup=null}
+  const newBest=score>(best[k]||0);
+  if(newBest){best[k]=score;save()}
+  const el=document.createElement('div');el.className='msg';
+  el.innerHTML=`<h2>${newBest?'🏆 New best!':'Game over'}</h2><p>${note||''}</p><h2 style="font-size:2.6rem;color:var(--b)">${score}</h2><p>Best: ${best[k]||0}</p><div><button class="big" onclick="start('${k}')">Play again</button><button class="big" onclick="menu()">Menu</button></div>`;
+  document.getElementById('st').appendChild(el);
+}
+function intro(k,text,go){
+  const el=document.createElement('div');el.className='msg';
+  el.innerHTML=`<h2>${games[k].name}</h2><p>${text}</p><button class="big">Start</button>`;
+  el.querySelector('button').onclick=()=>{el.remove();go()};
+  document.getElementById('st').appendChild(el);
+}
+
+/* ---- Target Tap ---- */
+function runTap(k){
+  const st=document.getElementById('st');st.style.height='360px';
+  intro(k,'Tap the targets before they vanish. 20 seconds!',()=>{
+    let score=0,left=200;hud('Score 0 · 20s');
+    const spawn=setInterval(()=>{
+      const t=document.createElement('button');t.className='tgt';
+      t.style.left=rnd(4,st.clientWidth-60)+'px';t.style.top=rnd(4,st.clientHeight-60)+'px';
+      const kill=setTimeout(()=>t.remove(),1000);
+      t.onpointerdown=e=>{e.preventDefault();score++;clearTimeout(kill);t.remove();hud(`Score ${score} · ${Math.ceil(left/10)}s`)};
+      st.appendChild(t);
+    },550);
+    const tick=setInterval(()=>{left--;hud(`Score ${score} · ${Math.ceil(left/10)}s`);if(left<=0)finish(k,score,'Time is up!')},100);
+    cleanup=()=>{clearInterval(spawn);clearInterval(tick)};
+  });
+}
+
+/* ---- Reaction ---- */
+function runReact(k){
+  const st=document.getElementById('st');
+  intro(k,'Five rounds. Wait for green, then tap fast. Tapping early restarts the round.',()=>{
+    st.innerHTML='<div id="rx"></div>';
+    const rx=document.getElementById('rx');
+    let times=[],state='idle',t0=0,timer=null;
+    const setS=(s,c,txt)=>{state=s;rx.style.background=c;rx.textContent=txt};
+    const arm=()=>{setS('wait','#dc2626','Wait for green…');
+      timer=setTimeout(()=>{setS('go','#16a34a','TAP NOW!');t0=performance.now()},rnd(1200,3200))};
+    setS('idle','#7c3aed','Tap to begin');hud('Round 1 / 5');
+    rx.onpointerdown=()=>{
+      if(state==='idle')arm();
+      else if(state==='wait'){clearTimeout(timer);setS('idle','#f59e0b','Too early! Tap to retry')}
+      else if(state==='go'){
+        const ms=Math.round(performance.now()-t0);times.push(ms);hud(`Round ${Math.min(times.length+1,5)} / 5`);
+        if(times.length>=5){
+          const avg=Math.round(times.reduce((a,b)=>a+b,0)/5);
+          const score=Math.round(times.reduce((a,b)=>a+Math.max(0,600-b),0)/10);
+          finish(k,score,`Average reaction: ${avg} ms`);
+        }else{setS('idle','#7c3aed',`${ms} ms — tap for next`)}
+      }
+    };
+    cleanup=()=>clearTimeout(timer);
+  });
+}
+
+/* ---- Dodge ---- */
+function runDodge(k){
+  const st=document.getElementById('st');
+  intro(k,'Drag or move across the arena to dodge the falling blocks.',()=>{
+    const W=320,H=420;
+    st.innerHTML=`<canvas width="${W}" height="${H}"></canvas>`;
+    const cv=st.querySelector('canvas'),cx=cv.getContext('2d');
+    let px=W/2,blocks=[],t=0,last=performance.now(),spawn=0,raf,dead=false;
+    const mv=e=>{const r=cv.getBoundingClientRect();px=Math.max(14,Math.min(W-14,(e.clientX-r.left)*W/r.width))};
+    cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+    const css=getComputedStyle(document.documentElement);
+    function loop(now){
+      if(dead)return;
+      const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;spawn-=dt;
+      if(spawn<=0){const w=rnd(24,60);blocks.push({x:rnd(0,W-w),y:-30,w,h:rnd(18,30),v:rnd(150,230)+t*6});spawn=Math.max(.22,.6-t*.01)}
+      cx.fillStyle=css.getPropertyValue('--card').trim()||'#fff';cx.fillRect(0,0,W,H);
+      cx.fillStyle=css.getPropertyValue('--b').trim()||'#ec4899';
+      for(const b of blocks){b.y+=b.v*dt;cx.fillRect(b.x,b.y,b.w,b.h);
+        if(b.y+b.h>H-36&&b.y<H-8&&px+12>b.x&&px-12<b.x+b.w){dead=true}}
+      blocks=blocks.filter(b=>b.y<H);
+      cx.fillStyle=css.getPropertyValue('--c').trim()||'#06b6d4';
+      cx.beginPath();cx.moveTo(px,H-36);cx.lineTo(px+14,H-8);cx.lineTo(px-14,H-8);cx.closePath();cx.fill();
+      hud('Score '+Math.floor(t*10));
+      if(dead){finish(k,Math.floor(t*10),`You survived ${t.toFixed(1)} seconds`);return}
+      raf=requestAnimationFrame(loop);
+    }
+    raf=requestAnimationFrame(loop);
+    cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
+  });
+}
+
+/* ---- Pattern Memory ---- */
+function runSeq(k){
+  const st=document.getElementById('st');
+  intro(k,'Watch the pattern, then repeat it. It grows each round.',()=>{
+    const cols=['#ef4444','#22c55e','#3b82f6','#eab308'];
+    st.innerHTML='<div class="pads">'+cols.map((c,i)=>`<button class="pad" data-i="${i}" style="background:${c}"></button>`).join('')+'</div>';
+    const pads=[...st.querySelectorAll('.pad')];
+    let seq=[],pos=0,input=false,timers=[];
+    const later=(f,ms)=>timers.push(setTimeout(f,ms));
+    const flash=i=>{pads[i].classList.add('on');later(()=>pads[i].classList.remove('on'),350)};
+    function round(){
+      input=false;pos=0;seq.push(Math.floor(Math.random()*4));hud('Level '+seq.length);
+      seq.forEach((v,n)=>later(()=>flash(v),700+n*550));
+      later(()=>{input=true;hud('Your turn · Level '+seq.length)},700+seq.length*550);
+    }
+    pads.forEach((p,i)=>p.onpointerdown=()=>{
+      if(!input)return;flash(i);
+      if(i!==seq[pos]){input=false;finish(k,seq.length-1,'Wrong pad!');return}
+      pos++;
+      if(pos===seq.length){input=false;later(round,700)}
+    });
+    round();
+    cleanup=()=>timers.forEach(clearTimeout);
+  });
+}
+/* ---- Math Blitz ---- */
+function runMath(k){
+  const st=document.getElementById('st');
+  intro(k,'Pick the right answer. Correct +1, wrong −1. 30 seconds!',()=>{
+    let s=0,left=300,ans;
+    const q=()=>{
+      const a=Math.floor(rnd(2,13)),b=Math.floor(rnd(2,13)),op=['+','−','×'][Math.floor(rnd(0,3))];
+      ans=op==='+'?a+b:op==='−'?a-b:a*b;
+      const o=new Set([ans]);while(o.size<4)o.add(ans+Math.floor(rnd(-6,7)));
+      const opts=[...o].sort(()=>Math.random()-.5);
+      st.innerHTML=`<div style="padding:24px;text-align:center"><div style="font-size:3rem;font-weight:bold;margin:30px 0">${a} ${op} ${b}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(v=>`<button class="big" data-v="${v}" style="margin:0;font-size:1.4rem">${v}</button>`).join('')}</div></div>`;
+      st.querySelectorAll('[data-v]').forEach(b=>b.onpointerdown=()=>{s=+b.dataset.v===ans?s+1:Math.max(0,s-1);hud(`Score ${s} · ${Math.ceil(left/10)}s`);q()});
+    };
+    hud('Score 0 · 30s');q();
+    const t=setInterval(()=>{left--;hud(`Score ${s} · ${Math.ceil(left/10)}s`);if(left<=0)finish(k,s,'Time is up!')},100);
+    cleanup=()=>clearInterval(t);
+  });
+}
+
+/* ---- Color Clash ---- */
+function runColor(k){
+  const st=document.getElementById('st');
+  intro(k,'A colour word appears in a different ink. Tap the name of the INK colour. 20 seconds!',()=>{
+    const C=[['RED','#ef4444'],['GREEN','#22c55e'],['BLUE','#3b82f6'],['YELLOW','#eab308']];
+    let s=0,left=200,ink;
+    const q=()=>{
+      const w=C[Math.floor(rnd(0,4))];ink=Math.random()<.7?C[Math.floor(rnd(0,4))]:w;
+      st.innerHTML=`<div style="padding:24px;text-align:center"><div style="font-size:3.2rem;font-weight:bold;margin:40px 0;color:${ink[1]}">${w[0]}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${C.map(c=>`<button class="big" data-n="${c[0]}" style="margin:0">${c[0]}</button>`).join('')}</div></div>`;
+      st.querySelectorAll('[data-n]').forEach(b=>b.onpointerdown=()=>{s=b.dataset.n===ink[0]?s+1:Math.max(0,s-1);hud(`Score ${s} · ${Math.ceil(left/10)}s`);q()});
+    };
+    hud('Score 0 · 20s');q();
+    const t=setInterval(()=>{left--;hud(`Score ${s} · ${Math.ceil(left/10)}s`);if(left<=0)finish(k,s,'Time is up!')},100);
+    cleanup=()=>clearInterval(t);
+  });
+}
+
+/* ---- Memory Match ---- */
+function runMatch(k){
+  const st=document.getElementById('st');
+  intro(k,'Flip cards to find all 8 pairs. Fewer moves and less time means a higher score.',()=>{
+    const E=['🍎','🚀','🎸','🐙','⚡','🍕','👾','🌈'];
+    const deck=[...E,...E].sort(()=>Math.random()-.5);
+    st.innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px">'+deck.map((e,i)=>`<button data-i="${i}" style="height:78px;font-size:2rem;border:0;border-radius:12px;background:var(--a);color:#fff;cursor:pointer">?</button>`).join('')+'</div>';
+    const cards=[...st.querySelectorAll('button')];
+    let open=[],lock=false,moves=0,found=0,t0=performance.now(),tm=[];
+    hud('Moves 0');
+    cards.forEach((c,i)=>c.onpointerdown=()=>{
+      if(lock||open.includes(i)||c.dataset.done)return;
+      c.textContent=deck[i];c.style.background='var(--bg)';open.push(i);
+      if(open.length===2){
+        moves++;hud('Moves '+moves);
+        const [a,b]=open;
+        if(deck[a]===deck[b]){cards[a].dataset.done=cards[b].dataset.done=1;found++;open=[];
+          if(found===8){const secs=Math.round((performance.now()-t0)/1000);finish(k,Math.max(10,200-moves*6-secs),`${moves} moves in ${secs}s`)}}
+        else{lock=true;tm.push(setTimeout(()=>{[a,b].forEach(x=>{cards[x].textContent='?';cards[x].style.background='var(--a)'});open=[];lock=false},700))}
+      }
+    });
+    cleanup=()=>tm.forEach(clearTimeout);
+  });
+}
+
+/* ---- Admin ---- */
+const RN={owner:'Owner',head:'Head Admin',admin:'Admin'};
+const CAP={owner:Number.MAX_SAFE_INTEGER,head:10000000,admin:1000000};
+let adm={codes:{},off:[],bonus:0},rank=null;
+try{Object.assign(adm,JSON.parse(localStorage.getItem('arcade-rush-admin')||'{}'))}catch(e){}
+function saveA(){try{localStorage.setItem('arcade-rush-admin',JSON.stringify(adm))}catch(e){}}
+function adminPanel(){
+  const old=document.querySelector('.ov');if(old)old.remove();
+  const o=document.createElement('div');o.className='ov';document.body.appendChild(o);
+  let sel='admin',showAns=false;const lv={owner:3,head:2,admin:1};
+  const ms=t=>{const e=o.querySelector('#ms');if(e)e.textContent=t};
+  const pw=()=>(o.querySelector('#pw')||{}).value||'';
+  const render=()=>{
+    let h='';
+    if(!rank){
+      if(!adm.codes.owner)h=`<h2>🛡️ Admin setup</h2><p>No Owner yet. Choose a passcode (4+ characters) to claim the Owner rank.</p><input id="pw" type="password" placeholder="Owner passcode"><button class="big" data-act="claim">Claim Owner</button>`;
+      else h=`<h2>🛡️ Admin login</h2><div class="seg">${['owner','head','admin'].map(r=>`<button class="sm ${r===sel?'sel':''}" data-act="sel" data-r="${r}">${RN[r]}</button>`).join('')}</div><input id="pw" type="password" placeholder="${RN[sel]} passcode"><button class="big" data-act="login">Log in</button><div style="margin-top:8px"><button class="sm" data-act="forgot">Forgot passcode?</button></div>`;
+    }else{
+      const L=lv[rank];
+      h=`<h2>🛡️ <span class="rk r-${rank}">${RN[rank]}</span> panel</h2><p style="margin:0 0 6px"><b>Scores</b> <small style="color:var(--mute)">(max ${rank==='owner'?'unlimited':CAP[rank].toLocaleString()})</small></p>`+Object.keys(games).map(k=>`<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span style="flex:1 1 100%">${games[k].ico} ${games[k].name}: <b>${best[k]||0}</b></span><input id="s-${k}" type="number" min="0" inputmode="numeric" placeholder="New score" style="width:130px;margin:0"><button class="sm" data-act="setscore" data-k="${k}">Set</button><button class="sm" data-act="reset" data-k="${k}">Reset</button></div>`).join('');
+      h+=`<p style="margin:14px 0 6px"><b>Credits</b> <small style="color:var(--mute)">(you have ${(prof.credits||0).toLocaleString()} · max ${rank==='owner'?'unlimited':CAP[rank].toLocaleString()})</small></p><div class="row" style="gap:6px;align-items:center"><input id="cr-in" type="number" min="0" inputmode="numeric" placeholder="New credits" style="width:150px;margin:0"><button class="sm" data-act="setcr">Set credits</button></div>`;
+      h+=`<p style="margin:14px 0 6px"><b>Quiz tools</b></p><div class="row"><span>Autoplay quizzes</span><button class="sm" data-act="auto">${adm.auto?'On ✅':'Off'}</button></div><div class="row"><span>Quiz answers</span><button class="sm" data-act="ans">${showAns?'Hide':'Show'}</button></div>`+(showAns?QB.map((q,n)=>`<div style="padding:6px 0;font-size:.85rem"><b>${n+1}. ${q[0]}</b><br>✔ ${q[1][q[2]]}</div>`).join(''):'');
+      if(L>=2)h+=`<p style="margin:14px 0 6px"><b>Head Admin tools</b></p><div class="row"><span>Bonus points: ${adm.bonus}</span><span><button class="sm" data-act="bonus" data-n="50">+50</button> <button class="sm" data-act="bonus" data-n="-50">−50</button></span></div>`+Object.keys(games).map(k=>`<div class="row"><span>${games[k].name}</span><button class="sm" data-act="tog" data-k="${k}">${adm.off.includes(k)?'Hidden · Show':'Visible · Hide'}</button></div>`).join('');
+      if(L>=3)h+=`<p style="margin:14px 0 6px"><b>Owner tools</b></p>`+['head','admin'].map(r=>`<div style="margin-bottom:8px"><input id="c-${r}" type="password" placeholder="New ${RN[r]} passcode (4+)" style="margin-bottom:6px"><button class="sm" data-act="setcode" data-r="${r}">Set ${RN[r]} passcode</button></div>`).join('')+`<button class="sm" data-act="wipe">Reset everything</button>`;
+      h+=`<div style="margin-top:12px"><button class="sm" data-act="out">Log out</button></div>`;
+    }
+    h+=`<p id="ms" style="color:var(--b);min-height:1.2em;margin:8px 0"></p><p style="color:var(--mute);font-size:.75rem;margin:0 0 10px">Ranks and passcodes are stored on this device only, so this is a game feature, not real security.</p><div style="text-align:center"><button class="sm" data-act="close">Close</button></div>`;
+    o.innerHTML=`<div class="pn" style="max-height:80vh;overflow:auto">${h}</div>`;
+  };
+  let armed=false;
+  o.onclick=e=>{
+    if(e.target===o){closePanel();return}
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const a=b.dataset.act;
+    if(a==='close')closePanel();
+    else if(a==='claim'){if(pw().length<4)return ms('Use at least 4 characters.');adm.codes.owner=pw();saveA();rank='owner';render()}
+    else if(a==='sel'){sel=b.dataset.r;render()}
+    else if(a==='login'){if(adm.codes[sel]&&adm.codes[sel]===pw()){rank=sel;render()}else ms(adm.codes[sel]?'Wrong passcode.':'No passcode set for this rank yet.')}
+    else if(a==='forgot'){if(!armed){armed=true;b.textContent='Tap again to erase all passcodes';return}adm.codes={};saveA();rank=null;armed=false;render();ms('Passcodes erased. Set a new Owner passcode.')}
+    else if(a==='out'){rank=null;render()}
+    else if(a==='setscore'){const k=b.dataset.k,raw=o.querySelector('#s-'+k).value,v=Math.floor(+raw);if(raw===''||!isFinite(v)||v<0)return ms('Enter a valid number, 0 or more.');if(v>CAP[rank])return ms('Your rank can set up to '+CAP[rank].toLocaleString()+' points.');best[k]=v;save();render();ms(games[k].name+' score set to '+v.toLocaleString()+'.')}
+    else if(a==='auto'){adm.auto=!adm.auto;saveA();render()}
+    else if(a==='ans'){showAns=!showAns;render()}
+    else if(a==='setcr'){const raw=o.querySelector('#cr-in').value,v=Math.floor(+raw);if(raw===''||!isFinite(v)||v<0)return ms('Enter a valid number, 0 or more.');if(v>CAP[rank])return ms('Your rank can set up to '+CAP[rank].toLocaleString()+' credits.');prof.credits=v;saveP();render();ms('Credits set to '+v.toLocaleString()+'.')}
+    else if(a==='reset'){delete best[b.dataset.k];save();render()}
+    else if(a==='bonus'){adm.bonus=Math.max(0,adm.bonus+(+b.dataset.n));saveA();render()}
+    else if(a==='tog'){const k=b.dataset.k;adm.off=adm.off.includes(k)?adm.off.filter(x=>x!==k):[...adm.off,k];saveA();render()}
+    else if(a==='setcode'){const r=b.dataset.r,v=o.querySelector('#c-'+r).value;if(v.length<4)return ms('Use at least 4 characters.');adm.codes[r]=v;saveA();render();ms(RN[r]+' passcode saved.')}
+    else if(a==='wipe'){if(!armed){armed=true;b.textContent='Tap again to confirm';return}best={};adm.bonus=0;adm.off=[];save();saveA();armed=false;render();ms('Everything was reset.')}
+  };
+  render();
+}
+
+/* ---- More mini games ---- */
+const shuf=a=>[...a].sort(()=>Math.random()-.5),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[ri(0,a.length-1)],col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mc=n=>{const s=new Set([n]);while(s.size<4)s.add(n+ri(-8,8));const o=shuf([...s]);return{o,a:o.indexOf(n)}};
+const SC=(s,l)=>`Score ${s} · ${Math.ceil(l/10)}s`;
+function gEngine(k,c){
+  const st=document.getElementById('st');
+  intro(k,c.text,()=>{
+    const n=c.rows*c.cols;let s=0,left=c.secs*10,cur=-1,ty='g';
+    st.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${c.cols},1fr);gap:8px;padding:12px">${'<button class="cell"></button>'.repeat(n)}</div>`;
+    const cs=[...st.querySelectorAll('.cell')];hud(SC(0,left));
+    const sp=setInterval(()=>{if(cur>=0)cs[cur].textContent='';cur=ri(0,n-1);ty=c.bad&&Math.random()<.25?'b':'g';cs[cur].textContent=ty==='b'?c.bad:c.e},c.ms);
+    cs.forEach((b,i)=>b.onpointerdown=()=>{if(i!==cur)return;s=ty==='g'?s+1:Math.max(0,s-2);b.textContent='';cur=-1;hud(SC(s,left))});
+    const t=setInterval(()=>{left--;hud(SC(s,left));if(left<=0)finish(k,s,'Time is up!')},100);
+    cleanup=()=>{clearInterval(sp);clearInterval(t)};
+  });
+}
+function qEngine(k,secs,text,gen){
+  const st=document.getElementById('st');
+  intro(k,text,()=>{
+    let s=0,left=secs*10;
+    const q=()=>{const g=gen();
+      st.innerHTML=`<div style="padding:24px;text-align:center"><div style="font-size:2.6rem;font-weight:bold;margin:26px 0;min-height:3.4rem">${g.p}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${g.o.map((v,n)=>`<button class="big" data-n="${n}" style="margin:0;font-size:1.3rem">${v}</button>`).join('')}</div></div>`;
+      st.querySelectorAll('[data-n]').forEach(b=>b.onpointerdown=()=>{s=+b.dataset.n===g.a?s+1:Math.max(0,s-1);hud(SC(s,left));q()});
+    };
+    hud(SC(0,left));q();
+    const t=setInterval(()=>{left--;hud(SC(s,left));if(left<=0)finish(k,s,'Time is up!')},100);
+    cleanup=()=>clearInterval(t);
+  });
+}
+function runHilo(k){
+  const st=document.getElementById('st');
+  intro(k,'Guess if the next number (1 to 100) is higher or lower. One wrong guess ends it!',()=>{
+    let cur=ri(1,100),s=0;
+    const r=()=>{hud('Streak '+s);
+      st.innerHTML=`<div style="padding:24px;text-align:center"><p>Next number: higher or lower?</p><div style="font-size:4rem;font-weight:bold;margin:30px 0">${cur}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="big" data-h="1" style="margin:0">⬆️ Higher</button><button class="big" data-h="0" style="margin:0">⬇️ Lower</button></div></div>`;
+      st.querySelectorAll('[data-h]').forEach(b=>b.onpointerdown=()=>{let nx;do{nx=ri(1,100)}while(nx===cur);
+        if((b.dataset.h==='1')===(nx>cur)){s++;cur=nx;r()}else finish(k,s,`It was ${nx}`)});
+    };r();
+  });
+}
+function runOdd(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap the emoji that is different. 30 seconds!',()=>{
+    let s=0,left=300;const P=[['😀','🙂'],['🐶','🐱'],['🍎','🍅'],['🌑','🌚'],['⭐','🌟'],['😎','🤓']];
+    const board=()=>{const [a,b]=shuf(pick(P)),o=ri(0,15);
+      st.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px">${Array.from({length:16},(_,i)=>`<button class="cell" data-o="${i===o?1:0}">${i===o?b:a}</button>`).join('')}</div>`;
+      st.querySelectorAll('.cell').forEach(c=>c.onpointerdown=()=>{s=c.dataset.o==='1'?s+1:Math.max(0,s-1);hud(SC(s,left));board()});
+    };
+    hud(SC(0,left));board();
+    const t=setInterval(()=>{left--;hud(SC(s,left));if(left<=0)finish(k,s,'Time is up!')},100);
+    cleanup=()=>clearInterval(t);
+  });
+}
+function runStop(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap Start, then Stop when you think 5 seconds have passed. The clock hides after 1.5 seconds!',()=>{
+    st.innerHTML='<div style="padding:30px;text-align:center"><div id="sw" style="font-size:3.4rem;font-weight:bold;margin:40px 0">0.00</div><button class="big" id="go">Start</button></div>';
+    let t0=0,iv,run=false;const sw=st.querySelector('#sw'),go=st.querySelector('#go');
+    go.onpointerdown=()=>{
+      if(!run){run=true;t0=performance.now();go.textContent='Stop';iv=setInterval(()=>{const e=performance.now()-t0;sw.textContent=e<1500?(e/1000).toFixed(2):'?.??'},30)}
+      else{clearInterval(iv);const e=performance.now()-t0;finish(k,Math.max(0,1000-Math.round(Math.abs(e-5000)/2)),`You stopped at ${(e/1000).toFixed(2)}s`)}
+    };
+    cleanup=()=>clearInterval(iv);
+  });
+}
+function runSpeed(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap the button as fast as you can. The timer starts on your first tap. 10 seconds!',()=>{
+    st.innerHTML='<div style="padding:30px;text-align:center"><button class="big" id="tp" style="width:200px;height:200px;border-radius:50%;font-size:1.6rem;margin:30px 0">TAP!</button></div>';
+    let n=0,t0=0,iv;
+    st.querySelector('#tp').onpointerdown=()=>{
+      if(!t0){t0=performance.now();iv=setInterval(()=>{const l=10000-(performance.now()-t0);hud(`${n} taps · ${Math.max(0,Math.ceil(l/1000))}s`);if(l<=0)finish(k,n,'10 seconds are up!')},50)}
+      n++;
+    };
+    cleanup=()=>clearInterval(iv);
+  });
+}
+function runTiming(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap when the marker is in the green zone. Five tries, and it gets faster!',()=>{
+    st.innerHTML='<div style="padding:30px 20px;text-align:center"><div style="position:relative;height:40px;background:var(--bg);border-radius:20px;margin:60px 0 40px;overflow:hidden"><div style="position:absolute;left:40%;width:20%;top:0;bottom:0;background:var(--ok);opacity:.6"></div><div id="mk" style="position:absolute;top:0;bottom:0;width:8px;background:var(--b)"></div></div><button class="big" id="tp">Tap!</button><p id="r" style="min-height:1.4em;font-weight:bold"></p></div>';
+    let n=0,total=0,t=0,pos=0,raf,last=performance.now();const mk=st.querySelector('#mk');
+    const loop=now=>{t+=Math.min(.05,(now-last)/1000)*(1+n*.35);last=now;pos=(Math.sin(t*3)+1)*50;mk.style.left=pos+'%';raf=requestAnimationFrame(loop)};
+    raf=requestAnimationFrame(loop);hud('Try 1 / 5');
+    st.querySelector('#tp').onpointerdown=()=>{
+      const p=Math.max(0,Math.round(100-Math.abs(pos-50)*2.5));total+=p;n++;st.querySelector('#r').textContent='+'+p;
+      hud(`Try ${Math.min(n+1,5)} / 5 · ${total}`);if(n>=5)finish(k,total,'Five taps done!');
+    };
+    cleanup=()=>cancelAnimationFrame(raf);
+  });
+}
+function runNmem(k){
+  const st=document.getElementById('st');
+  intro(k,'Memorise the number, then type it back. It gets one digit longer each level.',()=>{
+    let lv=3,tm;
+    const ask=num=>{let v='';
+      st.innerHTML=`<div style="padding:16px;text-align:center"><div id="vv" style="font-size:2rem;font-weight:bold;min-height:2.6rem;letter-spacing:4px">&nbsp;</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(x=>`<button class="cell" data-k="${x}" style="height:58px;font-size:1.4rem">${x}</button>`).join('')}</div></div>`;
+      st.querySelectorAll('[data-k]').forEach(b=>b.onpointerdown=()=>{const x=b.dataset.k;
+        if(x==='OK'){if(v===num){lv++;round()}else finish(k,lv-3,`The number was ${num}`);return}
+        if(x==='⌫')v=v.slice(0,-1);else if(v.length<lv)v+=x;
+        st.querySelector('#vv').innerHTML=v||'&nbsp;';});
+    };
+    const round=()=>{const num=Array.from({length:lv},()=>ri(0,9)).join('');hud('Level '+(lv-2));
+      st.innerHTML=`<div style="padding:60px 20px;text-align:center;font-size:2.6rem;font-weight:bold;letter-spacing:6px">${num}</div>`;
+      tm=setTimeout(()=>ask(num),1000+lv*450)};
+    round();cleanup=()=>clearTimeout(tm);
+  });
+}
+function runMiss(k){
+  const st=document.getElementById('st');
+  intro(k,'Memorise the emojis. One will vanish. Pick which one it was!',()=>{
+    const POOL=['🍎','🍌','🍇','🍒','🐶','🐱','🐸','🚗','🚀','⚽','🎸','🌵','🍕','🎈','🔔','🌙'];
+    let lv=0,tm;
+    const round=()=>{
+      const n=Math.min(8,4+Math.floor(lv/2)),shown=shuf(POOL).slice(0,n),miss=pick(shown);hud('Score '+lv);
+      const box=t=>`<div style="font-size:2.2rem;letter-spacing:6px;line-height:3.2rem;word-break:break-all">${t}</div>`;
+      st.innerHTML=`<div style="padding:40px 20px;text-align:center"><p>Remember these!</p>${box(shown.join(' '))}</div>`;
+      tm=setTimeout(()=>{
+        const opts=shuf([miss,...shuf(POOL.filter(x=>!shown.includes(x))).slice(0,3)]);
+        st.innerHTML=`<div style="padding:24px 20px;text-align:center"><p>Which one disappeared?</p>${box(shuf(shown.filter(x=>x!==miss)).join(' '))}<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:20px">${opts.map(x=>`<button class="cell" data-e="${x}">${x}</button>`).join('')}</div></div>`;
+        st.querySelectorAll('[data-e]').forEach(b=>b.onpointerdown=()=>{if(b.dataset.e===miss){lv++;round()}else finish(k,lv,`It was ${miss}`)});
+      },1200+n*350);
+    };
+    round();cleanup=()=>clearTimeout(tm);
+  });
+}
+function runCatch(k){
+  const st=document.getElementById('st');
+  intro(k,'Slide to catch the fruit. Missing 3 fruits or catching a bomb ends the game.',()=>{
+    const W=320,H=420;st.innerHTML=`<canvas width="${W}" height="${H}"></canvas>`;
+    const cv=st.querySelector('canvas'),cx=cv.getContext('2d');
+    let px=W/2,items=[],t=0,sp=0,s=0,miss=0,last=performance.now(),raf,dead=false;
+    const mv=e=>{const r=cv.getBoundingClientRect();px=Math.max(24,Math.min(W-24,(e.clientX-r.left)*W/r.width))};
+    cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+    const bg=col('--card')||'#fff';
+    const loop=now=>{
+      if(dead)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;sp-=dt;
+      if(sp<=0){items.push({x:rnd(20,W-20),y:-20,v:rnd(130,200)+t*5,bad:Math.random()<.2,e:pick(['🍎','🍌','🍇','🍓'])});sp=Math.max(.35,.9-t*.01)}
+      cx.fillStyle=bg;cx.fillRect(0,0,W,H);cx.font='28px serif';cx.textAlign='center';
+      for(const i of items){i.y+=i.v*dt;cx.fillText(i.bad?'💣':i.e,i.x,i.y);
+        if(!i.d&&i.y>H-50&&Math.abs(i.x-px)<34){i.d=1;if(i.bad)dead=true;else s++}
+        else if(!i.d&&i.y>H){i.d=1;if(!i.bad)miss++}}
+      items=items.filter(i=>!i.d&&i.y<H+10);cx.fillText('🧺',px,H-20);
+      hud(`Caught ${s} · ❤️ ${Math.max(0,3-miss)}`);
+      if(miss>=3)dead=true;
+      if(dead){finish(k,s,'Game over!');return}
+      raf=requestAnimationFrame(loop);
+    };
+    raf=requestAnimationFrame(loop);cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
+  });
+}
+function runSnake(k){
+  const st=document.getElementById('st');
+  intro(k,'Use the arrow buttons or keys. Eat apples, avoid the walls and yourself.',()=>{
+    const N=15,C=20;
+    st.innerHTML=`<canvas width="${N*C}" height="${N*C}"></canvas><div style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;padding:10px"><span></span><button class="cell" data-d="0,-1" style="height:48px;font-size:1.4rem">⬆️</button><span></span><button class="cell" data-d="-1,0" style="height:48px;font-size:1.4rem">⬅️</button><button class="cell" data-d="0,1" style="height:48px;font-size:1.4rem">⬇️</button><button class="cell" data-d="1,0" style="height:48px;font-size:1.4rem">➡️</button></div>`;
+    const cx=st.querySelector('canvas').getContext('2d');
+    let sn=[[7,7]],d=[1,0],nd=d,ap=[11,7],s=0;
+    const turn=v=>{if(v[0]!==-d[0]||v[1]!==-d[1])nd=v};
+    st.querySelectorAll('[data-d]').forEach(b=>b.onpointerdown=()=>turn(b.dataset.d.split(',').map(Number)));
+    const kd=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();turn(m)}};
+    document.addEventListener('keydown',kd);
+    const bg=col('--bg')||'#eee',c1=col('--c')||'#06b6d4',c2=col('--b')||'#ec4899';
+    const draw=()=>{cx.fillStyle=bg;cx.fillRect(0,0,N*C,N*C);cx.fillStyle=c2;cx.fillRect(ap[0]*C+2,ap[1]*C+2,C-4,C-4);cx.fillStyle=c1;sn.forEach(p=>cx.fillRect(p[0]*C+1,p[1]*C+1,C-2,C-2))};
+    const iv=setInterval(()=>{
+      d=nd;const h=[sn[0][0]+d[0],sn[0][1]+d[1]];
+      if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(p=>p[0]===h[0]&&p[1]===h[1])){finish(k,s,'Crash!');return}
+      sn.unshift(h);
+      if(h[0]===ap[0]&&h[1]===ap[1]){s++;do{ap=[ri(0,N-1),ri(0,N-1)]}while(sn.some(p=>p[0]===ap[0]&&p[1]===ap[1]))}else sn.pop();
+      hud('Apples '+s);draw();
+    },130);
+    draw();cleanup=()=>{clearInterval(iv);document.removeEventListener('keydown',kd)};
+  });
+}
+function runFlap(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap to flap and fly through the gaps. Do not touch the pipes or the ground.',()=>{
+    const W=320,H=420;st.innerHTML=`<canvas width="${W}" height="${H}"></canvas>`;
+    const cv=st.querySelector('canvas'),cx=cv.getContext('2d');
+    let y=200,vy=0,pipes=[{x:W,g:ri(110,290)}],s=0,raf,dead=false;
+    const flap=()=>{vy=-5.6};cv.addEventListener('pointerdown',flap);
+    const bg=col('--bg')||'#eee',pc=col('--a')||'#7c3aed';
+    const loop=()=>{
+      if(dead)return;vy+=.32;y+=vy;
+      pipes.forEach(p=>p.x-=2.3);
+      if(pipes[pipes.length-1].x<170)pipes.push({x:W,g:ri(110,290)});
+      cx.fillStyle=bg;cx.fillRect(0,0,W,H);cx.fillStyle=pc;
+      for(const p of pipes){cx.fillRect(p.x,0,50,p.g-65);cx.fillRect(p.x,p.g+65,50,H);
+        if(!p.s&&p.x+50<70){p.s=1;s++}
+        if(70+12>p.x&&70-12<p.x+50&&(y-12<p.g-65||y+12>p.g+65))dead=true}
+      pipes=pipes.filter(p=>p.x>-60);
+      cx.font='28px serif';cx.textAlign='center';cx.fillText('🐤',70,y+10);
+      hud('Score '+s);
+      if(y<-20||y>H-10)dead=true;
+      if(dead){finish(k,s,'Splat!');return}
+      raf=requestAnimationFrame(loop);
+    };
+    raf=requestAnimationFrame(loop);cleanup=()=>{dead=true;cancelAnimationFrame(raf)};
+  });
+}
+function runOrder(k){
+  const st=document.getElementById('st');
+  intro(k,'Tap the numbers 1 to 9 in order as fast as you can.',()=>{
+    st.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px">${shuf([1,2,3,4,5,6,7,8,9]).map(n=>`<button class="cell" data-n="${n}" style="height:96px">${n}</button>`).join('')}</div>`;
+    let next=1;const t0=performance.now();
+    const iv=setInterval(()=>hud(`Next: ${next} · ${((performance.now()-t0)/1000).toFixed(1)}s`),100);
+    st.querySelectorAll('[data-n]').forEach(b=>b.onpointerdown=()=>{
+      if(+b.dataset.n!==next)return;b.style.opacity='.2';next++;
+      if(next>9){const sec=(performance.now()-t0)/1000;finish(k,Math.max(10,Math.round(300-sec*15)),`Finished in ${sec.toFixed(1)}s`)}
+    });
+    cleanup=()=>clearInterval(iv);
+  });
+}
+
+/* ---- Quiz & credits ---- */
+const QB=[
+ ['How long do you get in Target Tap?',['10 seconds','20 seconds','30 seconds','60 seconds'],1],
+ ['What happens if you tap too early in Reaction Test?',['The round restarts','You win a bonus','The game ends','Nothing'],0],
+ ['How many rounds are in Reaction Test?',['3','5','8','10'],1],
+ ['How do you move in Dodge?',['Slide or drag across the arena','Arrow buttons','Tilt the phone','Tap the blocks'],0],
+ ['How is Dodge scored?',['Blocks dodged','Seconds survived × 10','Targets popped','Number of moves'],1],
+ ['In Pattern Memory, what changes each round?',['The pattern gets one step longer','The colours change','The pads shrink','Nothing'],0],
+ ['How many coloured pads are in Pattern Memory?',['2','4','6','9'],1],
+ ['How long is a round of Math Blitz?',['15 seconds','30 seconds','45 seconds','60 seconds'],1],
+ ['What happens on a wrong answer in Math Blitz?',['You lose 1 point','Nothing','Game over','You lose 5 points'],0],
+ ['In Color Clash, what should you tap?',['The colour of the ink','The meaning of the word','The longest word','The first button'],0],
+ ['How long is a round of Color Clash?',['10 seconds','20 seconds','30 seconds','45 seconds'],1],
+ ['How many pairs are in Memory Match?',['4','6','8','10'],2],
+ ['What gives a higher score in Memory Match?',['Fewer moves and less time','More moves','Flipping slowly','Only matching fruit'],0],
+ ['How many points do you need for each level?',['50','100','200','500'],1],
+ ['How long does a target stay on screen in Target Tap?',['1 second','3 seconds','5 seconds','Until you tap it'],0]
+];
+const QG={tap:[0,14],react:[1,2],dodge:[3,4],seq:[5,6],math:[7,8],color:[9,10],match:[11,12]};
+let LQ;
+function quizCard(){return `<button class="card" onclick="quiz()"><span class="ico">📝</span><span><b>Quiz Time</b><small>Answer questions about the games to earn credits.</small></span><span class="hi">Credits<strong>${prof.credits||0}</strong></span></button>`}
+function quiz(sub){
+  if(cleanup){cleanup();cleanup=null}
+  LQ=sub;
+  const qs=(sub?sub.map(n=>QB[n]):[...QB].sort(()=>Math.random()-.5).slice(0,5)).sort(()=>Math.random()-.5);
+  const N=qs.length;
+  let i=0,right=0;
+  app.innerHTML='<div class="bar"><button class="sm" onclick="menu()">← Menu</button><span id="hud"></span></div><div id="st"></div>';
+  const st=document.getElementById('st');
+  const show=()=>{
+    const [q,opts,a]=qs[i];
+    const o=opts.map((t,n)=>({t,c:n===a})).sort(()=>Math.random()-.5);
+    hud(`Question ${i+1} / ${N} · ${right} right`);
+    st.innerHTML=`<div style="padding:20px"><h2 style="margin:0 0 16px">${q}</h2>${o.map((x,n)=>`<button class="big" data-n="${n}" style="display:block;width:100%;margin:0 0 10px">${rank&&x.c?'✔ ':''}${x.t}</button>`).join('')}<p id="fb" style="min-height:1.4em;font-weight:bold"></p><div id="nx"></div></div>`;
+    const bs=[...st.querySelectorAll('[data-n]')];
+    if(rank&&adm.auto){const ci=o.findIndex(x=>x.c);setTimeout(()=>{if(st.isConnected&&bs[ci]&&!bs[ci].disabled)bs[ci].click()},700)}
+    bs.forEach(b=>b.onclick=()=>{
+      const x=o[+b.dataset.n];
+      bs.forEach((y,n)=>{y.disabled=true;if(o[n].c)y.style.background='var(--ok)'});
+      if(x.c){right++;st.querySelector('#fb').textContent='✅ Correct!'}else{b.style.background='var(--bad)';st.querySelector('#fb').textContent='❌ Not quite.'}
+      hud(`Question ${i+1} / ${N} · ${right} right`);
+      st.querySelector('#nx').innerHTML=`<button class="sm">${i<N-1?'Next':'See results'}</button>`;
+      st.querySelector('#nx button').onclick=()=>{i++;i<N?show():end()};
+      if(rank&&adm.auto)setTimeout(()=>{const nb=st.isConnected&&st.querySelector('#nx button');if(nb)nb.click()},900);
+    });
+  };
+  const end=()=>{
+    const earn=(right*10+(right===N?(N>=5?25:10):0))*((prof.own||[]).includes('x2')?2:1);
+    prof.credits=(prof.credits||0)+earn;saveP();
+    hud(`🪙 ${prof.credits}`);
+    st.innerHTML=`<div class="msg"><h2>${right} / ${N} correct</h2><p>${right===N?'Perfect score! Bonus credits added.':'10 credits for each right answer.'}</p><h2 style="font-size:2.4rem;color:var(--b)">+${earn} 🪙</h2><p>Total credits: ${prof.credits}</p><div><button class="big" onclick="quiz(LQ)">New quiz</button><button class="big" onclick="menu()">Menu</button></div></div>`;
+  };
+  show();
+}
+
+/* ---- Swipe drawer ---- */
+function drawer(open){
+  let d=document.getElementById('dr');
+  if(!d){d=document.createElement('div');d.id='dr';document.body.appendChild(d);d.onclick=e=>{if(e.target===d)drawer(0)}}
+  if(open){
+    d.innerHTML=`<div class="dp"><h2>📝 Quizzes</h2><p style="color:var(--mute);margin:0 0 12px">Finish a quiz to earn credits. You have 🪙 ${prof.credits||0}.</p><button class="card" data-q="mix"><span class="ico">🎲</span><span><b>Mixed Quiz</b><small>5 questions · up to 75 🪙</small></span></button>${Object.keys(QG).map(k=>`<button class="card" data-q="${k}"><span class="ico">${games[k].ico}</span><span><b>${games[k].name} Quiz</b><small>2 questions · up to 30 🪙</small></span></button>`).join('')}<button class="sm" data-q="x">Close</button></div>`;
+    d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;drawer(0);if(q==='mix')quiz();else if(q!=='x')quiz(QG[q])});
+    d.className='';void d.offsetWidth;d.className='open';
+  }else d.className='';
+}
+let sx=0,sy=0;
+document.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+document.addEventListener('pointerup',e=>{
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dy)>60||Math.abs(dx)<80)return;
+  const d=document.getElementById('dr'),isOpen=d&&d.className==='open';
+  if(dx>0&&!isOpen&&document.querySelector('.top')&&!document.querySelector('.ov'))drawer(1);
+  else if(dx<0&&isOpen)drawer(0);
+});
+
+/* ---- Shop ---- */
+const SHOP=[
+ {id:'av1',cat:'Avatars',type:'av',ico:'🐉',name:'Dragon',price:100},
+ {id:'av2',cat:'Avatars',type:'av',ico:'🦁',name:'Lion',price:150},
+ {id:'av4',cat:'Avatars',type:'av',ico:'🛸',name:'UFO',price:200},
+ {id:'av5',cat:'Avatars',type:'av',ico:'🧙',name:'Wizard',price:250},
+ {id:'av3',cat:'Avatars',type:'av',ico:'👑',name:'Crown',price:300},
+ {id:'th0',cat:'Themes',type:'th',ico:'🎨',name:'Classic',price:0,c:null},
+ {id:'th1',cat:'Themes',type:'th',ico:'🌊',name:'Ocean',price:200,c:['#0ea5e9','#14b8a6','#6366f1']},
+ {id:'th2',cat:'Themes',type:'th',ico:'🌅',name:'Sunset',price:200,c:['#f97316','#ef4444','#eab308']},
+ {id:'th3',cat:'Themes',type:'th',ico:'🌲',name:'Forest',price:200,c:['#16a34a','#84cc16','#0d9488']},
+ {id:'ti1',cat:'Titles',type:'ti',ico:'🏅',name:'Arcade Hero',price:150},
+ {id:'ti2',cat:'Titles',type:'ti',ico:'⚡',name:'Speed Demon',price:300},
+ {id:'ti3',cat:'Titles',type:'ti',ico:'🏆',name:'Legend',price:1000},
+ {id:'x2',cat:'Boosts',type:'bo',ico:'✨',name:'2× Quiz Rewards',price:800}
+];
+function applyTheme(){
+  const t=SHOP.find(x=>x.id===prof.theme),s=document.documentElement.style;
+  ['--a','--b','--c'].forEach((v,i)=>{if(t&&t.c)s.setProperty(v,t.c[i]);else s.removeProperty(v)});
+}
+function shopPanel(){
+  const old=document.querySelector('.ov');if(old)old.remove();
+  const o=document.createElement('div');o.className='ov';document.body.appendChild(o);
+  const owns=i=>i.price===0||(prof.own||[]).includes(i.id);
+  const on=i=>i.type==='av'?prof.av===i.ico:i.type==='th'?(prof.theme||'th0')===i.id:i.type==='ti'?prof.title===i.name:owns(i);
+  const ms=t=>{const e=o.querySelector('#ms');if(e)e.textContent=t};
+  const render=()=>{
+    let h=`<h2>🛒 Shop</h2><p style="margin:0 0 8px">Your credits: <b>🪙 ${(prof.credits||0).toLocaleString()}</b></p>`;
+    ['Avatars','Themes','Titles','Boosts'].forEach(c=>{
+      h+=`<p style="margin:14px 0 4px"><b>${c}</b></p>`+SHOP.filter(i=>i.cat===c).map(i=>{
+        const b=!owns(i)?`<button class="sm" data-act="buy" data-id="${i.id}">🪙 ${i.price.toLocaleString()}</button>`:i.type==='bo'?'<b>Owned ✓</b>':on(i)?'<b>Equipped ✓</b>':`<button class="sm" data-act="eq" data-id="${i.id}">Equip</button>`;
+        return `<div class="row" style="align-items:center"><span>${i.ico} ${i.name}${i.type==='bo'?'<br><small style="color:var(--mute)">Doubles the credits you earn from quizzes</small>':''}</span><span>${b}</span></div>`}).join('');
+    });
+    h+=`<p id="ms" style="color:var(--b);min-height:1.2em;margin:8px 0"></p><div style="text-align:center"><button class="sm" data-act="close">Close</button></div>`;
+    o.innerHTML=`<div class="pn" style="max-height:80vh;overflow:auto">${h}</div>`;
+  };
+  const equip=i=>{if(i.type==='av')prof.av=i.ico;else if(i.type==='th'){prof.theme=i.id;applyTheme()}else if(i.type==='ti')prof.title=i.name};
+  o.onclick=e=>{
+    if(e.target===o){closePanel();return}
+    const b=e.target.closest('[data-act]');if(!b)return;
+    const a=b.dataset.act;if(a==='close'){closePanel();return}
+    const i=SHOP.find(x=>x.id===b.dataset.id);
+    if(a==='buy'){
+      if((prof.credits||0)<i.price)return ms('Not enough credits. Take quizzes to earn more!');
+      prof.credits-=i.price;prof.own=[...(prof.own||[]),i.id];if(i.type!=='bo')equip(i);saveP();render();ms('You got '+i.name+'!');
+    }else if(a==='eq'){equip(i);saveP();render()}
+  };
+  render();
+}
+
+let prof={name:'Player',av:'😎'};
+try{Object.assign(prof,JSON.parse(localStorage.getItem('arcade-rush-prof')||'{}'))}catch(e){}
+function saveP(){try{localStorage.setItem('arcade-rush-prof',JSON.stringify(prof))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const total=()=>Object.keys(games).reduce((a,k)=>a+(best[k]||0),0)+(adm.bonus||0);
+function topbar(){const T=total();return `<div class="top"><button class="av" onclick="panel('profile')">${prof.av}</button><div class="who"><b>${esc(prof.name)}${rank?` <span class="rk r-${rank}">${RN[rank]}</span>`:''}</b><small>${prof.title&&prof.title!=='none'?'🏅 '+prof.title+' · ':''}Level ${Math.floor(T/100)+1} · ${T} pts</small></div><span class="cr" onclick="drawer(1)">🪙 ${prof.credits||0}</span><button class="ib" onclick="shopPanel()">🛒</button><button class="ib" onclick="adminPanel()">🛡️</button><button class="ib" onclick="panel('stats')">🏆</button><button class="ib" onclick="panel('settings')">⚙️</button></div>`}
+function closePanel(){const o=document.querySelector('.ov');if(o)o.remove();if(document.querySelector('.top'))menu()}
+function panel(type){
+  const old=document.querySelector('.ov');if(old)old.remove();
+  const o=document.createElement('div');o.className='ov';
+  o.onclick=e=>{if(e.target===o)closePanel()};
+  let h='';
+  if(type==='profile'){
+    const A=['😎','🤖','👾','🦊','🐱','🐸','🦄','🐙','🚀','👻','🔥','🍕'];
+    h=`<h2>Your profile</h2><input id="nm" maxlength="12" value="${esc(prof.name)}" placeholder="Name"><div class="avs">${[...A,...SHOP.filter(i=>i.type==='av'&&(prof.own||[]).includes(i.id)).map(i=>i.ico)].map(a=>`<button class="${a===prof.av?'sel':''}" data-a="${a}">${a}</button>`).join('')}</div><button class="big" id="sv">Save</button>`;
+  }else if(type==='stats'){
+    const T=total();
+    h=`<h2>High scores</h2>${Object.keys(games).map(k=>`<div class="row"><span>${games[k].ico} ${games[k].name}</span><b>${best[k]||0}</b></div>`).join('')}<div class="row"><span>Total points</span><b>${T}</b></div><div class="row"><span>Level</span><b>${Math.floor(T/100)+1}</b></div><p style="color:var(--mute);margin:10px 0 0">${100-T%100} points to the next level.</p>`;
+  }else{
+    h=`<h2>Settings</h2><p style="margin:0 0 6px">Theme</p><div class="seg"><button class="sm" data-t="auto">Auto</button><button class="sm" data-t="light">Light</button><button class="sm" data-t="dark">Dark</button></div><button class="sm" id="rs">Reset all scores</button>`;
+  }
+  o.innerHTML=`<div class="pn">${h}<div style="text-align:center;margin-top:12px"><button class="sm" id="cl">Close</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#cl').onclick=closePanel;
+  if(type==='profile'){
+    o.querySelectorAll('.avs button').forEach(b=>b.onclick=()=>{prof.av=b.dataset.a;o.querySelectorAll('.avs button').forEach(x=>x.classList.toggle('sel',x===b))});
+    o.querySelector('#sv').onclick=()=>{prof.name=(o.querySelector('#nm').value.trim()||'Player');saveP();closePanel()};
+  }else if(type==='settings'){
+    const cur=document.documentElement.dataset.theme||'auto';
+    o.querySelectorAll('[data-t]').forEach(b=>{b.classList.toggle('sel',b.dataset.t===cur);b.onclick=()=>{
+      if(b.dataset.t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=b.dataset.t;
+      o.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x===b))}});
+    const rs=o.querySelector('#rs');let armed=false;
+    rs.onclick=()=>{if(!armed){armed=true;rs.textContent='Tap again to confirm';return}best={};save();closePanel()};
+  }
+}
+applyTheme();menu();
+</script>
+</body>
+</html>
